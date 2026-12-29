@@ -11,6 +11,9 @@ npm install -g update-vcs
 
 ## Usage
 
+Git projects are listed as `path/to/project [branch-name]`. A detached HEAD or
+an unavailable branch name leaves the path on its own. SVN listings are unchanged.
+
 ### Display help and usage
 ```
 update-vcs --help
