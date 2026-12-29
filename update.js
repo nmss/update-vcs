@@ -6,6 +6,7 @@ import fs from 'fs';
 import minimist from 'minimist';
 import path from 'path';
 import Promise from 'bluebird';
+import gitLabel from './git-label.js';
 
 const readDir = Promise.promisify(fs.readdir);
 const fsStat = Promise.promisify(fs.lstat);
@@ -133,13 +134,15 @@ function logResult(pathname, details, color, verbose = argv.verbose) {
 	log(message.join('\n'));
 }
 
-function gitSvnUpdate(pathname) {
+async function gitSvnUpdate(pathname) {
+	const label = await gitLabel(pathname);
 	return exec('git svn rebase', pathname)
-		.then(stdout => logResult(pathname, stdout.trim(), chalk.green))
-		.catch(err => logResult(pathname, err, chalk.red, 1));
+		.then(stdout => logResult(label, stdout.trim(), chalk.green))
+		.catch(err => logResult(label, err, chalk.red, 1));
 }
 
-function gitUpdate(pathname) {
+async function gitUpdate(pathname) {
+	const label = await gitLabel(pathname);
 	return exec('git remote', pathname)
 		.then(remotes => {
 			if (remotes.length === 0) {
@@ -147,12 +150,12 @@ function gitUpdate(pathname) {
 			}
 		})
 		.then(() => exec('git pull --rebase', pathname))
-		.then(stdout => logResult(pathname, stdout.trim(), chalk.green))
+		.then(stdout => logResult(label, stdout.trim(), chalk.green))
 		.catch(err => {
 			if (err.name === 'noRemote') {
-				logResult(pathname, 'Unable to update: there is no remote', chalk.yellow);
+				logResult(label, 'Unable to update: there is no remote', chalk.yellow);
 			} else {
-				logResult(pathname, err, chalk.red, 1);
+				logResult(label, err, chalk.red, 1);
 			}
 		});
 }
